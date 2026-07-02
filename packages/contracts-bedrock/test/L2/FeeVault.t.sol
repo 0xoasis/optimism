@@ -253,6 +253,8 @@ abstract contract FeeVault_Uncategorized_Test is CommonTest {
 
     /// @notice Tests that the owner can successfully set recipient with fuzz testing.
     function testFuzz_setRecipient_succeeds(address _newRecipient) external {
+        vm.assume(_newRecipient != address(0));
+
         address owner = IL2ProxyAdmin(Predeploys.PROXY_ADMIN).owner();
 
         vm.prank(owner);
@@ -260,6 +262,18 @@ abstract contract FeeVault_Uncategorized_Test is CommonTest {
 
         // Verify the value was updated
         assertEq(feeVault.recipient(), _newRecipient);
+    }
+
+    /// @notice Tests that the owner cannot set a zero recipient.
+    function test_setRecipient_zeroRecipient_reverts() external {
+        address owner = IL2ProxyAdmin(Predeploys.PROXY_ADMIN).owner();
+        address initialRecipient = feeVault.recipient();
+
+        vm.prank(owner);
+        vm.expectRevert("FeeVault: zero recipient");
+        IFeeVault(payable(address(feeVault))).setRecipient(address(0));
+
+        assertEq(feeVault.recipient(), initialRecipient);
     }
 
     /// @notice Tests that non-owner cannot set recipient with fuzz testing.

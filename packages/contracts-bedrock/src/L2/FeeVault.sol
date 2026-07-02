@@ -114,6 +114,7 @@ abstract contract FeeVault is ProxyAdminOwnedBase, Initializable {
     /// @param _newRecipient The new recipient address.
     function setRecipient(address _newRecipient) external {
         _assertOnlyProxyAdminOwner();
+        require(_newRecipient != address(0), "FeeVault: zero recipient");
 
         address oldRecipient = recipient;
         recipient = _newRecipient;
